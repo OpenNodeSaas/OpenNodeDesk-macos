@@ -7,7 +7,7 @@ struct InspectorPanel: View {
 
     @State private var widthText = ""
     @State private var heightText = ""
-    @State private var probeIntervalText = ""
+    @State private var probeIntervalValue = 0
 
     private var asset: Asset? { model.inspectorAsset }
 
@@ -207,13 +207,16 @@ struct InspectorPanel: View {
         CardContainer(title: L("全局设置")) {
             VStack(alignment: .leading, spacing: Tokens.gapM) {
                 HStack(spacing: Tokens.gapS) {
-                    FormLabel(text: L("探测间隔（秒）"))
+                    FormLabel(text: L("探测间隔"))
                     Spacer(minLength: 0)
-                    TextField("", text: $probeIntervalText)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(width: 60)
-                        .multilineTextAlignment(.trailing)
-                    Text(L("0 表示关闭")).font(.system(size: 11)).foregroundStyle(Tokens.subtleForeground)
+                    Picker("", selection: $probeIntervalValue) {
+                        ForEach(AppSettings.probeIntervalOptions, id: \.self) { seconds in
+                            Text(probeOptionLabel(seconds)).tag(seconds)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .frame(width: 130)
                 }
                 FieldHint(text: ParamHelp.probeInterval)
 
@@ -221,6 +224,17 @@ struct InspectorPanel: View {
                     .toggleStyle(.checkbox)
                 FieldHint(text: ParamHelp.rememberPassword)
             }
+        }
+    }
+
+    /// 档位文案：0 显示「关闭自动探测」，其余按分钟 / 小时展示
+    private func probeOptionLabel(_ seconds: Int) -> String {
+        switch seconds {
+        case 0: return L("关闭自动探测")
+        case 600: return "10 \(L("分钟"))"
+        case 1800: return "30 \(L("分钟"))"
+        case 3600: return "1 \(L("小时"))"
+        default: return "6 \(L("小时"))"
         }
     }
 
@@ -243,7 +257,11 @@ struct InspectorPanel: View {
             widthText = "\(model.settings.displayWidth)"
             heightText = "\(model.settings.displayHeight)"
         }
-        probeIntervalText = "\(model.settings.probeInterval)"
+        // 历史配置里可能存在非档位秒数（例如手动输入过的 1200）：回落到默认档，避免选择器显示空白
+        let storedProbeInterval = model.settings.probeInterval
+        probeIntervalValue = AppSettings.probeIntervalOptions.contains(storedProbeInterval)
+            ? storedProbeInterval
+            : AppSettings.probeDefaultInterval
     }
 
     private func applyPreset(width: Int, height: Int) {
@@ -270,8 +288,8 @@ struct InspectorPanel: View {
             model.settings.displayWidth = width
             model.settings.displayHeight = height
         }
-        // 低于最小间隔会被抬到最小间隔：探测过密会导致本机 IP 被目标拉黑
-        model.settings.probeInterval = AppSettings.normalizeProbeInterval(intValue(probeIntervalText))
+        // 关闭档为 0；其余档位都 ≥ 10 分钟，探测过密会导致本机 IP 被目标拉黑
+        model.settings.probeInterval = AppSettings.normalizeProbeInterval(probeIntervalValue)
         syncFields()
         model.saveSettings()
         model.setStatus(L("设置已保存"), kind: .success)

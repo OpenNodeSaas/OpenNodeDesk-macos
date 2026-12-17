@@ -112,7 +112,14 @@ extension Localization {
         "把远程会话的声音在本机播放（仅 RDP 支持）。": "Lit l'audio de la session distante sur cette machine (RDP uniquement).",
         "本机与远程之间可直接复制粘贴文本。": "Copiez et collez directement du texte entre le local et le distant.",
         "色深越高画面越细腻、占用带宽越大；远程桌面建议 24 位。": "Une profondeur de couleur plus élevée offre une image plus fine mais consomme plus de bande passante ; 24 bits est recommandé pour le bureau à distance.",
-        "按间隔自动探测已勾选资产的可达性；0 表示关闭自动探测。": "Détecte automatiquement l'accessibilité des actifs sélectionnés à cet intervalle ; 0 désactive la détection automatique.",
+        "按间隔自动探测资产可达性；设为关闭后仅停用自动探测，仍可手动探测；过密的探测会被目标视作扫描源，因此最短间隔为 10 分钟。": "Détecte automatiquement l'accessibilité des actifs à l'intervalle défini ; une fois désactivée, seule la détection automatique s'arrête et la détection manuelle reste disponible ; des détections trop fréquentes sont perçues par les cibles comme une analyse, l'intervalle minimal est donc de 10 minutes.",
+        "探测间隔": "Intervalle de détection",
+        "关闭自动探测": "Désactiver la détection automatique",
+        "分钟": "min",
+        "小时": "h",
+        "上一页": "Page précédente",
+        "下一页": "Page suivante",
+        "第 {n}/{t} 页": "Page {n} sur {t}",
         "密码保存在 macOS 系统钥匙串中，不写入本产品的数据文件；换机迁移需重新输入。": "Les mots de passe sont stockés dans le trousseau macOS et ne sont jamais écrits dans les fichiers de données de cette application ; vous devez les saisir à nouveau après une migration vers une autre machine.",
         "作用于下一次连接；本平台不支持的模式会按普通窗口打开。": "S'applique à la prochaine connexion ; les modes non pris en charge sur cette plateforme s'ouvrent en fenêtre.",
 
@@ -539,7 +546,6 @@ extension Localization {
         "最后检测": "Dernière vérification",
         "地址": "Adresse",
         "全局设置": "Réglages globaux",
-        "探测间隔（秒）": "Intervalle de détection (s)",
         "0 表示关闭": "0 désactive",
 
         // MARK: - 设置页（SettingsView）

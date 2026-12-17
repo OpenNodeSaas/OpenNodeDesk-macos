@@ -305,7 +305,7 @@ enum ParamHelp {
     static var audio: String { L("把远程会话的声音在本机播放（仅 RDP 支持）。") }
     static var clipboard: String { L("本机与远程之间可直接复制粘贴文本。") }
     static var colorDepth: String { L("色深越高画面越细腻、占用带宽越大；远程桌面建议 24 位。") }
-    static var probeInterval: String { L("按间隔自动探测已勾选资产的可达性；0 表示关闭自动探测。") }
+    static var probeInterval: String { L("按间隔自动探测资产可达性；设为关闭后仅停用自动探测，仍可手动探测；过密的探测会被目标视作扫描源，因此最短间隔为 10 分钟。") }
     static var rememberPassword: String { L("密码保存在 macOS 系统钥匙串中，不写入本产品的数据文件；换机迁移需重新输入。") }
     static var windowMode: String { L("作用于下一次连接；本平台不支持的模式会按普通窗口打开。") }
 }

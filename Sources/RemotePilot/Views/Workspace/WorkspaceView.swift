@@ -45,7 +45,7 @@ struct WorkspaceView: View {
         GeometryReader { geo in
             let capacity = model.layout.capacity
             let rows = model.layout.rows
-            let shown = Array(model.workspaceSessions.prefix(capacity))
+            let shown = model.workspaceVisibleSessions
             let spacing: CGFloat = 1
             let cellHeight = max(0, (geo.size.height - spacing * CGFloat(rows - 1)) / CGFloat(rows))
             LazyVGrid(columns: columns, spacing: spacing) {
@@ -123,7 +123,11 @@ private struct WorkspaceTabBar: View {
                 .frame(height: 2)
         }
         .contentShape(Rectangle())
-        .onTapGesture { model.focusedSessionID = session.id }
+        .onTapGesture {
+            model.focusedSessionID = session.id
+            // 点击标签即翻到该会话所在页
+            model.goToWorkspacePage(model.pageIndex(of: session.id))
+        }
     }
 }
 
@@ -155,6 +159,9 @@ private struct WorkspaceToolbar: View {
                 .buttonStyle(.borderless)
                 .disabled(focusedSession == nil)
                 .help(L("打开当前会话的连接方案"))
+            if model.workspacePageCount > 1 {
+                pagingControl
+            }
             Spacer(minLength: Tokens.gapM)
             Button(L("断开当前")) { disconnectCurrent() }
                 .buttonStyle(.borderless)
@@ -166,6 +173,35 @@ private struct WorkspaceToolbar: View {
         .frame(height: 38)
         .frame(maxWidth: .infinity)
         .background(Tokens.surfaceBackground)
+    }
+
+    /// 分页控件：会话数超出一页容量时才出现
+    private var pagingControl: some View {
+        HStack(spacing: Tokens.gapXS) {
+            Button { model.goToWorkspacePage(model.workspacePage - 1) } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 11))
+            }
+            .buttonStyle(.borderless)
+            .disabled(model.workspacePage <= 0)
+            .help(L("上一页"))
+            Text(pageText)
+                .font(.system(size: 11))
+                .foregroundStyle(Tokens.subtleForeground)
+            Button { model.goToWorkspacePage(model.workspacePage + 1) } label: {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11))
+            }
+            .buttonStyle(.borderless)
+            .disabled(model.workspacePage >= model.workspacePageCount - 1)
+            .help(L("下一页"))
+        }
+    }
+
+    private var pageText: String {
+        L("第 {n}/{t} 页")
+            .replacingOccurrences(of: "{n}", with: "\(model.workspacePage + 1)")
+            .replacingOccurrences(of: "{t}", with: "\(model.workspacePageCount)")
     }
 
     private var layoutSwitcher: some View {

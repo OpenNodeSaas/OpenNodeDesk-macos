@@ -91,7 +91,7 @@ final class AppModel: ObservableObject {
 
     @Published var sessions: [Session] = []
     @Published var focusedSessionID: UUID?
-    @Published var layout: WorkspaceLayout = .single
+    @Published var layout: WorkspaceLayout = .single { didSet { clampWorkspacePage() } }
     @Published var maximizedSessionID: UUID?
     /// 工作台「全屏」：进入原生全屏并隐藏侧边栏、顶部命令栏与标签页头
     @Published var immersiveFullScreen = false
@@ -175,6 +175,7 @@ final class AppModel: ObservableObject {
     @Published var recoverySheet: RecoveryCodeRequest?
 
     private var probeTimer: Timer?
+    private var isProbing = false
     private var idleTimer: Timer?
 
     // MARK: - 生命周期
@@ -561,7 +562,8 @@ final class AppModel: ObservableObject {
 
     // MARK: - 建连
 
-    func connect(_ asset: Asset) {
+    /// switchToWorkspace 为 false 时仍会建立会话，但停留在当前页面（资产列表双击即用此模式）
+    func connect(_ asset: Asset, switchToWorkspace: Bool = true) {
         guard !asset.host.isEmpty else {
             presentDiagnostic(
                 Diagnostic(cause: L("该资产缺少主机地址，无法建立连接。"), suggestions: [L("在资产编辑中补全「主机」字段后重试")]),
@@ -583,8 +585,8 @@ final class AppModel: ObservableObject {
                 openIndependentSSHWindow(for: asset)
             } else {
                 openSession(for: asset, carrier: .embeddedTerminal)
-                // 内嵌终端会话需要用户看到画面，直接切到工作台
-                nav = .workspace
+                // 内嵌终端会话需要用户看到画面：默认切到工作台；资产列表双击时留在原页
+                if switchToWorkspace { nav = .workspace }
             }
         case .rdp, .vnc:
             // 已勾选记住密码却读不到（钥匙串授权被拒或条目丢失）时，先补录一次再连接
@@ -621,6 +623,7 @@ final class AppModel: ObservableObject {
                     session.message = L("画面已由 {v} 承载").replacingOccurrences(of: "{v}", with: carrierName)
                     session.diagnostic = nil
                 }
+                markProbeReachable(for: asset.id)
             } catch let error as LaunchError {
                 let diagnostic = error.diagnostic
                 updateSession(sessionID) { session in
@@ -679,11 +682,47 @@ final class AppModel: ObservableObject {
         if sessions.count > 1 && layout.capacity < sessions.count {
             layout = nextLayout(fitting: sessions.count)
         }
+        // 新建会话后自动翻到它所在页，保证新会话可见
+        workspacePage = pageIndex(of: session.id)
         return session
     }
 
     /// 工作台可见会话：SSH 独立窗口会话不计入标签与分屏
     var workspaceSessions: [Session] { sessions.filter { !$0.isDetached } }
+
+    /// 工作台分页：一页容量 = 当前布局的分屏格数，超出部分翻页查看
+    @Published var workspacePage = 0
+
+    /// 一页能放几个会话（等于当前布局的格数）
+    var workspacePageCapacity: Int { max(1, layout.capacity) }
+
+    /// 总页数（至少 1）
+    var workspacePageCount: Int {
+        max(1, Int(ceil(Double(workspaceSessions.count) / Double(workspacePageCapacity))))
+    }
+
+    /// 当前页要显示的会话切片
+    var workspaceVisibleSessions: [Session] {
+        let capacity = workspacePageCapacity
+        let page = min(max(workspacePage, 0), workspacePageCount - 1)
+        return Array(workspaceSessions.dropFirst(page * capacity).prefix(capacity))
+    }
+
+    func goToWorkspacePage(_ page: Int) {
+        workspacePage = min(max(page, 0), workspacePageCount - 1)
+    }
+
+    /// 会话数 / 布局变化后把页码收敛到有效范围，避免停在空页
+    func clampWorkspacePage() {
+        let clamped = min(max(workspacePage, 0), workspacePageCount - 1)
+        if clamped != workspacePage { workspacePage = clamped }
+    }
+
+    /// 某个会话落在第几页
+    func pageIndex(of sessionID: UUID) -> Int {
+        guard let index = workspaceSessions.firstIndex(where: { $0.id == sessionID }) else { return workspacePage }
+        return index / workspacePageCapacity
+    }
 
     /// 以独立窗口打开 SSH：会话仍登记在 sessions 中（便于状态与凭据回调），但标记为 detached
     func openIndependentSSHWindow(for asset: Asset) {
@@ -726,6 +765,9 @@ final class AppModel: ObservableObject {
                 session.diagnostic = nil
             }
         }
+        if let assetID = session(id: id)?.assetID {
+            markProbeReachable(for: assetID)
+        }
     }
 
     func markSessionFailed(_ id: UUID, diagnostic: Diagnostic, showCredentialPrompt: Bool = false) {
@@ -745,6 +787,7 @@ final class AppModel: ObservableObject {
         sessions.removeAll { $0.id == id }
         if focusedSessionID == id { focusedSessionID = sessions.last?.id }
         if maximizedSessionID == id { maximizedSessionID = nil }
+        clampWorkspacePage()
     }
 
     func closeSessions(for assetID: UUID) {
@@ -753,6 +796,7 @@ final class AppModel: ObservableObject {
         if let focused = focusedSessionID, !sessions.contains(where: { $0.id == focused }) {
             focusedSessionID = sessions.last?.id
         }
+        clampWorkspacePage()
     }
 
     /// 关闭独立窗口时移除对应会话（窗口生命周期由 SSHWindowManager 驱动）
@@ -767,6 +811,7 @@ final class AppModel: ObservableObject {
         sessions.removeAll { !$0.isDetached }
         focusedSessionID = nil
         maximizedSessionID = nil
+        clampWorkspacePage()
         setStatus(L("已关闭全部会话"), kind: .success)
     }
 
@@ -796,7 +841,9 @@ final class AppModel: ObservableObject {
 
     func probe(_ targets: [Asset], timeout: TimeInterval = 3) {
         let list = targets.filter { !$0.host.isEmpty }
-        guard !list.isEmpty else { return }
+        // 防重入：连点按钮或自动探测与手动探测重叠时忽略后发起的请求
+        guard !list.isEmpty, !isProbing else { return }
+        isProbing = true
         isBusy = true
         setStatus(L("正在探测 {n} 台机器…").replacingOccurrences(of: "{n}", with: "\(list.count)"), kind: .progress)
         let inputs = list.map { (id: $0.id, host: $0.host, port: $0.port) }
@@ -804,6 +851,7 @@ final class AppModel: ObservableObject {
             let results = await ProbeService.probeAll(inputs, timeout: timeout)
             for (id, result) in results { probeResults[id] = result }
             saveProbeResults()
+            isProbing = false
             isBusy = false
             let reachable = results.values.filter { $0.status == .reachable }.count
             setStatus(L("探测完成：{ok} 可达 / {total} 台").replacingOccurrences(of: "{ok}", with: "\(reachable)").replacingOccurrences(of: "{total}", with: "\(list.count)"), kind: reachable == list.count ? .success : .warning)
@@ -829,20 +877,45 @@ final class AppModel: ObservableObject {
         )
     }
 
+    /// 会话已建立时把该资产标记为可达，覆盖上次残留的「不可达」
+    private func markProbeReachable(for assetID: UUID) {
+        probeResults[assetID] = ProbeResult(status: .reachable, checkedAt: Date())
+        saveProbeResults()
+    }
+
     /// 探测诊断卡上的「重试」：只重探这一台，避免整表重探
     func probeRetry(for asset: Asset) -> () -> Void {
         { [weak self] in self?.probe([asset]) }
     }
+
+    /// 自动探测目标：跳过有活跃会话的资产，避免在远程刚建连时追加短连接
+    private func autoProbeTargets() -> [Asset] {
+        let active = Set(sessions.filter { $0.state.isLive }.map { $0.assetID })
+        return assets.filter { !active.contains($0.id) }
+    }
+
+    /// 自动探测的启动延迟与每轮随机抖动（秒）：错开启动/唤醒瞬间与远程握手
+    private static let probeInitialDelay: TimeInterval = 30
+    private static let probeJitter: ClosedRange<TimeInterval> = 0...60
 
     private func startAutoProbeIfNeeded() {
         probeTimer?.invalidate()
         probeTimer = nil
         let interval = settings.probeInterval
         guard interval > 0 else { return }
-        probeTimer = Timer.scheduledTimer(withTimeInterval: TimeInterval(interval), repeats: true) { [weak self] _ in
+        scheduleAutoProbe(after: Self.probeInitialDelay + TimeInterval.random(in: Self.probeJitter))
+    }
+
+    /// 一次性定时器链：首次延迟后触发，之后每轮间隔叠加随机抖动，避免固定节奏被目标视作扫描
+    private func scheduleAutoProbe(after delay: TimeInterval) {
+        probeTimer?.invalidate()
+        probeTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
             Task { @MainActor in
-                guard let self, !self.isBusy else { return }
-                self.probe(self.assets)
+                guard let self else { return }
+                if !self.isBusy { self.probe(self.autoProbeTargets()) }
+                let interval = TimeInterval(self.settings.probeInterval)
+                guard interval > 0 else { return }
+                self.scheduleAutoProbe(after: interval + TimeInterval.random(in: Self.probeJitter))
             }
         }
     }

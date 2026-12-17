@@ -220,7 +220,7 @@ struct AssetTableView: View {
         .background(rowBackground(asset: asset, index: index))
         .contentShape(Rectangle())
         .onTapGesture(count: 2) {
-            model.connect(asset)
+            model.connect(asset, switchToWorkspace: false)
         }
         .onTapGesture {
             // 选中不自动展开详情面板：唯一入口是顶栏 / 工具区的「资产详情」按钮

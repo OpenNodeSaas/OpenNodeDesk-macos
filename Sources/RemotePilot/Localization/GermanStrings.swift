@@ -112,7 +112,14 @@ extension Localization {
         "把远程会话的声音在本机播放（仅 RDP 支持）。": "Geben Sie den Ton der Remotesitzung auf diesem Computer wieder (nur RDP).",
         "本机与远程之间可直接复制粘贴文本。": "Text kann direkt zwischen lokal und remote kopiert und eingefügt werden.",
         "色深越高画面越细腻、占用带宽越大；远程桌面建议 24 位。": "Eine höhere Farbtiefe liefert ein schärferes Bild, benötigt aber mehr Bandbreite; für Remotedesktops werden 24 Bit empfohlen.",
-        "按间隔自动探测已勾选资产的可达性；0 表示关闭自动探测。": "Prüft die Erreichbarkeit ausgewählter Ressourcen in diesem Intervall; 0 deaktiviert die automatische Prüfung.",
+        "按间隔自动探测资产可达性；设为关闭后仅停用自动探测，仍可手动探测；过密的探测会被目标视作扫描源，因此最短间隔为 10 分钟。": "Prüft die Erreichbarkeit von Ressourcen automatisch im eingestellten Intervall; nach dem Deaktivieren wird nur die automatische Prüfung beendet, eine manuelle Prüfung ist weiterhin möglich; zu häufige Prüfungen werden vom Ziel als Scan angesehen, daher beträgt das Mindestintervall 10 Minuten.",
+        "探测间隔": "Prüfintervall",
+        "关闭自动探测": "Automatische Prüfung deaktivieren",
+        "分钟": "Min.",
+        "小时": "Std.",
+        "上一页": "Vorherige Seite",
+        "下一页": "Nächste Seite",
+        "第 {n}/{t} 页": "Seite {n} von {t}",
         "密码保存在 macOS 系统钥匙串中，不写入本产品的数据文件；换机迁移需重新输入。": "Passwörter werden im macOS-Schlüsselbund gespeichert und nie in die Datendateien dieser App geschrieben; nach einem Wechsel des Computers müssen sie erneut eingegeben werden.",
         "作用于下一次连接；本平台不支持的模式会按普通窗口打开。": "Gilt für die nächste Verbindung; auf dieser Plattform nicht unterstützte Modi werden als normales Fenster geöffnet.",
 
@@ -539,7 +546,6 @@ extension Localization {
         "最后检测": "Zuletzt geprüft",
         "地址": "Adresse",
         "全局设置": "Globale Einstellungen",
-        "探测间隔（秒）": "Prüfintervall (s)",
         "0 表示关闭": "0 deaktiviert es",
 
         // MARK: - 设置页（SettingsView）

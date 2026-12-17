@@ -112,7 +112,14 @@ extension Localization {
         "把远程会话的声音在本机播放（仅 RDP 支持）。": "Memutar audio sesi jarak jauh di mesin ini (hanya RDP).",
         "本机与远程之间可直接复制粘贴文本。": "Menyalin dan menempelkan teks langsung antara lokal dan jarak jauh.",
         "色深越高画面越细腻、占用带宽越大；远程桌面建议 24 位。": "Semakin tinggi kedalaman warna, semakin tajam gambar tetapi semakin besar bandwidth; 24 bit disarankan untuk desktop jarak jauh.",
-        "按间隔自动探测已勾选资产的可达性；0 表示关闭自动探测。": "Memeriksa keterjangkauan aset terpilih secara otomatis pada interval ini; 0 menonaktifkan pemeriksaan otomatis.",
+        "按间隔自动探测资产可达性；设为关闭后仅停用自动探测，仍可手动探测；过密的探测会被目标视作扫描源，因此最短间隔为 10 分钟。": "Memeriksa keterjangkauan aset secara otomatis pada interval yang ditentukan; setelah dinonaktifkan hanya pemeriksaan otomatis yang berhenti dan pemeriksaan manual tetap tersedia; pemeriksaan yang terlalu sering dianggap pemindaian oleh target, sehingga interval minimum adalah 10 menit.",
+        "探测间隔": "Interval Pemeriksaan",
+        "关闭自动探测": "Nonaktifkan pemeriksaan otomatis",
+        "分钟": "menit",
+        "小时": "jam",
+        "上一页": "Halaman Sebelumnya",
+        "下一页": "Halaman Berikutnya",
+        "第 {n}/{t} 页": "Halaman {n} dari {t}",
         "密码保存在 macOS 系统钥匙串中，不写入本产品的数据文件；换机迁移需重新输入。": "Kata sandi disimpan di Gantungan kunci macOS dan tidak pernah ditulis ke berkas data aplikasi ini; Anda harus memasukkannya lagi setelah pindah mesin.",
         "作用于下一次连接；本平台不支持的模式会按普通窗口打开。": "Berlaku untuk koneksi berikutnya; mode yang tidak didukung di platform ini akan dibuka sebagai jendela biasa.",
 
@@ -539,7 +546,6 @@ extension Localization {
         "最后检测": "Terakhir Diperiksa",
         "地址": "Alamat",
         "全局设置": "Pengaturan Global",
-        "探测间隔（秒）": "Interval Pemeriksaan (detik)",
         "0 表示关闭": "0 menonaktifkan",
 
         // MARK: - 设置页（SettingsView）

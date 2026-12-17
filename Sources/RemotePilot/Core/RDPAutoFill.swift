@@ -64,7 +64,8 @@ enum RDPAutoFill {
                         log("未找到：客户端未运行")
                     }
                 }
-                try? await Task.sleep(nanoseconds: 400_000_000)
+                // 降频到 1 秒：400ms 高频遍历 AX 树会占用 Windows App 主线程，影响刚打开时的连接稳定性
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
             }
             log("等待超时，未找到密码框")
         }

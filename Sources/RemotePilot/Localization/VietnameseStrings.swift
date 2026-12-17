@@ -112,7 +112,14 @@ extension Localization {
         "把远程会话的声音在本机播放（仅 RDP 支持）。": "Phát âm thanh của phiên từ xa trên máy này (chỉ RDP hỗ trợ).",
         "本机与远程之间可直接复制粘贴文本。": "Có thể sao chép và dán văn bản trực tiếp giữa máy cục bộ và máy từ xa.",
         "色深越高画面越细腻、占用带宽越大；远程桌面建议 24 位。": "Độ sâu màu càng cao thì hình ảnh càng mịn nhưng chiếm băng thông càng lớn; máy tính từ xa nên dùng 24 bit.",
-        "按间隔自动探测已勾选资产的可达性；0 表示关闭自动探测。": "Tự động kiểm tra khả năng kết nối của tài nguyên đã chọn theo khoảng thời gian; 0 nghĩa là tắt tự động kiểm tra.",
+        "按间隔自动探测资产可达性；设为关闭后仅停用自动探测，仍可手动探测；过密的探测会被目标视作扫描源，因此最短间隔为 10 分钟。": "Tự động kiểm tra khả năng kết nối của tài nguyên theo khoảng thời gian đã đặt; sau khi tắt chỉ dừng kiểm tra tự động, kiểm tra thủ công vẫn khả dụng; việc kiểm tra quá dày đặc bị mục tiêu coi là quét, nên khoảng thời gian tối thiểu là 10 phút.",
+        "探测间隔": "Khoảng thời gian kiểm tra",
+        "关闭自动探测": "Tắt tự động kiểm tra",
+        "分钟": "phút",
+        "小时": "giờ",
+        "上一页": "Trang trước",
+        "下一页": "Trang sau",
+        "第 {n}/{t} 页": "Trang {n}/{t}",
         "密码保存在 macOS 系统钥匙串中，不写入本产品的数据文件；换机迁移需重新输入。": "Mật khẩu được lưu trong Keychain của macOS, không ghi vào tệp dữ liệu của sản phẩm này; cần nhập lại khi chuyển sang máy khác.",
         "作用于下一次连接；本平台不支持的模式会按普通窗口打开。": "Áp dụng cho lần kết nối tiếp theo; chế độ không được nền tảng này hỗ trợ sẽ mở dưới dạng cửa sổ.",
 
@@ -539,7 +546,6 @@ extension Localization {
         "最后检测": "Kiểm tra lần cuối",
         "地址": "Địa chỉ",
         "全局设置": "Cài đặt chung",
-        "探测间隔（秒）": "Khoảng thời gian kiểm tra (giây)",
         "0 表示关闭": "0 nghĩa là tắt",
 
         // MARK: - 设置页（SettingsView）

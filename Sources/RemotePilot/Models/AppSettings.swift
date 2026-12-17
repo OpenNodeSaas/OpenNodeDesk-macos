@@ -174,7 +174,7 @@ struct AppSettings: Codable {
     var colorDepth: ColorDepth = .bpp24
 
     // 右侧详情面板
-    /// 自动探测间隔（秒）；0 = 关闭。默认 300 秒：探测过密会把本机 IP 送进目标的黑名单
+    /// 自动探测间隔（秒）；0 = 关闭。默认 600 秒（10 分钟）：探测过密会被目标视作扫描源，导致本机 IP 被拉黑
     var probeInterval: Int = AppSettings.probeDefaultInterval
     var rememberPassword: Bool = true   // macOS：由系统钥匙串保存
 
@@ -230,13 +230,16 @@ struct AppSettings: Codable {
     static let protectionDefaultIdleMinutes = 10
     /// 口令与恢复口令的最大尝试次数（固定值，锁定覆盖层与提示文案共用）
     static let protectionMaxAttempts = 5
-    /// 自动探测：默认间隔与最小间隔（秒）。探测过密会被目标当作扫描源，导致本机 IP 被拉黑
-    static let probeDefaultInterval = 300
-    static let probeMinInterval = 60
+    /// 自动探测：默认间隔与最小间隔（秒）。探测过密会被目标当作扫描源、导致本机 IP 被拉黑，
+    /// 因此最短间隔固定为 10 分钟（600 秒），默认值也取该档
+    static let probeDefaultInterval = 600
+    static let probeMinInterval = 600
+    /// 探测间隔可选档位（秒）：关闭 / 10 分钟 / 30 分钟 / 1 小时 / 6 小时；详情面板与归一化共用
+    static let probeIntervalOptions: [Int] = [0, 600, 1800, 3600, 21600]
     /// 自动探测的并发上限：同时发起的 TCP 连接数
     static let probeConcurrency = 4
 
-    /// 归一化探测间隔：0 / 负数保持关闭，其余抬到最小间隔以上
+    /// 归一化探测间隔：0 / 负数保持关闭，其余抬到最小间隔（10 分钟）以上
     static func normalizeProbeInterval(_ value: Int) -> Int {
         value <= 0 ? 0 : max(value, probeMinInterval)
     }

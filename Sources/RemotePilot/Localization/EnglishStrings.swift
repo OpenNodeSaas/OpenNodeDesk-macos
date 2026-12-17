@@ -112,7 +112,14 @@ extension Localization {
         "把远程会话的声音在本机播放（仅 RDP 支持）。": "Play remote session audio on this machine (RDP only).",
         "本机与远程之间可直接复制粘贴文本。": "Copy and paste text directly between local and remote.",
         "色深越高画面越细腻、占用带宽越大；远程桌面建议 24 位。": "Higher color depth means a sharper image but more bandwidth; 24-bit is recommended for remote desktops.",
-        "按间隔自动探测已勾选资产的可达性；0 表示关闭自动探测。": "Automatically probe the reachability of selected assets at this interval; 0 disables auto probe.",
+        "按间隔自动探测资产可达性；设为关闭后仅停用自动探测，仍可手动探测；过密的探测会被目标视作扫描源，因此最短间隔为 10 分钟。": "Automatically probe asset reachability at the set interval; when turned off, only automatic probing stops and manual probing still works; overly frequent probes are seen by targets as scanner traffic, so the minimum interval is 10 minutes.",
+        "探测间隔": "Probe Interval",
+        "关闭自动探测": "Disable auto probe",
+        "分钟": "min",
+        "小时": "h",
+        "上一页": "Previous Page",
+        "下一页": "Next Page",
+        "第 {n}/{t} 页": "Page {n} of {t}",
         "密码保存在 macOS 系统钥匙串中，不写入本产品的数据文件；换机迁移需重新输入。": "Passwords are stored in the macOS Keychain and never written to this app's data files; you must re-enter them after migrating to another machine.",
         "作用于下一次连接；本平台不支持的模式会按普通窗口打开。": "Applies to the next connection; modes unsupported on this platform open as a windowed session.",
 
@@ -539,7 +546,6 @@ extension Localization {
         "最后检测": "Last Checked",
         "地址": "Address",
         "全局设置": "Global Settings",
-        "探测间隔（秒）": "Probe Interval (s)",
         "0 表示关闭": "0 disables it",
 
         // MARK: - 设置页（SettingsView）

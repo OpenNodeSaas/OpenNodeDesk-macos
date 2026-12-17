@@ -117,7 +117,7 @@ private struct AssetCard: View {
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.08), value: hovering)
         .onTapGesture(count: 2) {
-            model.connect(asset)
+            model.connect(asset, switchToWorkspace: false)
         }
         .onTapGesture {
             model.selection = [asset.id]
