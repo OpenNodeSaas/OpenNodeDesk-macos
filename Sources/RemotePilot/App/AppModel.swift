@@ -839,7 +839,7 @@ final class AppModel: ObservableObject {
 
     // MARK: - 探测
 
-    func probe(_ targets: [Asset], timeout: TimeInterval = 3) {
+    func probe(_ targets: [Asset], timeout: TimeInterval = ProbeService.defaultTimeout) {
         let list = targets.filter { !$0.host.isEmpty }
         // 防重入：连点按钮或自动探测与手动探测重叠时忽略后发起的请求
         guard !list.isEmpty, !isProbing else { return }

@@ -9,7 +9,10 @@ enum ProbeService {
         var detail: String?
     }
 
-    static func probe(host: String, port: Int, timeout: TimeInterval = 3) -> Outcome {
+    /// 默认探测超时（秒）：跨网 / VPN 链路上 3 秒容易把「慢」误判成不可达
+    static let defaultTimeout: TimeInterval = 8
+
+    static func probe(host: String, port: Int, timeout: TimeInterval = ProbeService.defaultTimeout) -> Outcome {
         let start = Date()
         guard !host.isEmpty, port > 0, port <= 65535 else {
             return Outcome(reachable: false, latencyMs: 0, detail: L("主机或端口无效"))
@@ -68,7 +71,7 @@ enum ProbeService {
     }
 
     /// 批量探测：限制并发，避免把本机连接表打满，也避免目标侧把本机 IP 当作扫描源
-    static func probeAll(_ targets: [(id: UUID, host: String, port: Int)], concurrency: Int = AppSettings.probeConcurrency, timeout: TimeInterval = 3) async -> [UUID: ProbeResult] {
+    static func probeAll(_ targets: [(id: UUID, host: String, port: Int)], concurrency: Int = AppSettings.probeConcurrency, timeout: TimeInterval = ProbeService.defaultTimeout) async -> [UUID: ProbeResult] {
         var results: [UUID: ProbeResult] = [:]
         await withTaskGroup(of: (UUID, ProbeResult).self) { group in
             var pending = targets[...]

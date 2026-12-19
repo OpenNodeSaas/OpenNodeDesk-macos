@@ -37,6 +37,12 @@ struct SidebarView: View {
 
     // MARK: - 品牌区
 
+    /// 品牌区展示的版本号（读自 Bundle，避免硬编码）
+    private var versionText: String {
+        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+        return "v\(short)"
+    }
+
     private var brandBar: some View {
         Button {
             model.nav = .assets
@@ -49,7 +55,10 @@ struct SidebarView: View {
                 if !isCollapsed {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("OpenNodeDesk").font(.system(size: 13, weight: .semibold))
-                        Text(L("macOS 版")).font(.system(size: 11)).foregroundStyle(Tokens.subtleForeground)
+                        Text("\(L("macOS 版")) · \(versionText)")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Tokens.subtleForeground)
+                            .monospacedDigit()
                     }
                     Spacer(minLength: 0)
                 }

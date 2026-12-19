@@ -145,7 +145,7 @@ final class SSHTerminalController: NSObject, LocalProcessTerminalViewDelegate {
             reportedFailure = true
             let probeHost = self.host
             let probePort = self.port
-            let outcome = await Task.detached { ProbeService.probe(host: probeHost, port: probePort, timeout: 3) }.value
+            let outcome = await Task.detached { ProbeService.probe(host: probeHost, port: probePort, timeout: ProbeService.defaultTimeout) }.value
             let diagnostic = buildDiagnostic(outcome: outcome)
             model?.markSessionFailed(sessionID, diagnostic: diagnostic, showCredentialPrompt: true)
         }
